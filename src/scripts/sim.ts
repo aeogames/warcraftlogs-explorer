@@ -122,16 +122,28 @@ export interface Result {
 
 export function simulate(s: Stats, windowSec: number): Result {
   const seeds = s.defense !== CRIT_CAP_DEFENSE ? [1, 2, 3, 4] : [1];
+  // The average hit comes from the same replayed swings as the bursts, so armor (per fight),
+  // defense crits and defense avoidance all move it the same way they move the verdict.
+  let meleeSum = 0;
+  let meleeLanded = 0;
   const bursts = fights.map((f, fi) => {
     let total = 0;
-    for (const seed of seeds) total += worstWindow(f.t, replay(f, s, seed * 7919 + fi), windowSec);
+    for (const seed of seeds) {
+      const dmg = replay(f, s, seed * 7919 + fi);
+      total += worstWindow(f.t, dmg, windowSec);
+      for (const i of f.landed) {
+        const d = dmg[i] ?? 0;
+        if (d <= 0) continue; // avoided by extra defense
+        meleeSum += d;
+        meleeLanded++;
+      }
+    }
     return total / seeds.length;
   });
-  const scale = (1 - armorDR(s.armor)) / (1 - armorDR(data.medians.liveArmor));
   return {
     bursts,
     pressure: median(bursts) / Math.max(1, s.hp),
-    avgMeleeHit: (data.classComparison.find((c) => c.className === "Warrior")?.avgPerLanded ?? 0) * scale,
+    avgMeleeHit: meleeLanded > 0 ? meleeSum / meleeLanded : 0,
   };
 }
 
