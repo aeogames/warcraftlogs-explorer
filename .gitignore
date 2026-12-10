@@ -1,0 +1,8 @@
+node_modules
+dist
+.astro
+.env.keys
+data/cache
+data/onyxia-tanks.*
+data/abilities.json
+.env

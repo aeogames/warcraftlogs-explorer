@@ -1,0 +1,39 @@
+{
+  "name": "warcraftlogs-explorer",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "typecheck": "astro check && tsc --noEmit",
+    "fetch:onyxia": "dotenvx run -q -- node scripts/fetch-onyxia.ts",
+    "analyze:onyxia": "node scripts/analyze-onyxia.ts",
+    "export:warriors": "node scripts/export-warriors.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.28.0",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.28.0",
+  "type": "module",
+  "dependencies": {
+    "@dotenvx/dotenvx": "^2.38.2",
+    "astro": "^7.4.14",
+    "d3": "^7.9.2",
+    "graphql": "^16.15.0",
+    "graphql-request": "^7.4.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/d3": "^7.4.3",
+    "@types/node": "^26.6.11",
+    "typescript": "^6.0.3"
+  }
+}

@@ -1,0 +1,91 @@
+---
+import "../styles/global.css";
+import data from "../data/warriors.json";
+
+const title = "Onyxia tank check · WoW Forever";
+const pulled = new Date(`${data.pulledAt}T00:00:00Z`).toLocaleDateString("en-US", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+  timeZone: "UTC",
+});
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content="Check a warrior's health, armor and defense against Onyxia damage from logged kills." />
+    <link rel="icon" href={`${base}/favicon.svg`} />
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="masthead">
+        <p class="eyebrow">Onyxia · WoW Forever · {data.sample.warriors} warrior main-tank logs · data as of {pulled}</p>
+        <h1>Will your warrior survive Onyxia?</h1>
+      </header>
+
+      <form class="card inputs" id="inputs">
+        <label>Max health <input type="number" name="hp" min="4000" max="20000" step="50" value={data.medians.maxHP} /></label>
+        <label>Armor <input type="number" name="armor" min="2000" max="20000" step="50" value={data.medians.liveArmor} /></label>
+        <label>Defense <input type="number" name="defense" min="300" max="500" step="1" value="440" /></label>
+        <label>
+          Burst window
+          <select name="window">
+            <option value="3">3 s</option>
+            <option value="5" selected>5 s</option>
+            <option value="10">10 s</option>
+          </select>
+        </label>
+      </form>
+
+      <section class="verdict-grid">
+        <div class="card verdict" id="verdict">
+          <div class="status" id="status"><span class="status-icon" aria-hidden="true"></span><span class="status-label"></span></div>
+          <div class="value" id="pressure"></div>
+          <div class="label" id="pressure-label"></div>
+        </div>
+        <div class="tiles">
+          <div class="card tile"><div class="label">Avg melee hit</div><div class="value" id="avg-hit"></div></div>
+          <div class="card tile"><div class="label" id="burst-label">Worst burst</div><div class="value" id="burst"></div></div>
+          <div class="card tile"><div class="label">Logged warriors, median</div><div class="value" id="logged-median"></div></div>
+          <div class="card tile"><div class="label" id="crit-label">Crit chance</div><div class="value" id="crit"></div></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="chart-h">You vs logged warriors</h2>
+        <div id="strip"></div>
+      </section>
+
+      <section class="curves">
+        <div class="card"><h2 class="chart-h">Health</h2><div id="curve-hp"></div></div>
+        <div class="card"><h2 class="chart-h">Armor</h2><div id="curve-armor"></div></div>
+        <div class="card"><h2 class="chart-h">Defense</h2><div id="curve-defense"></div></div>
+      </section>
+
+      <section class="card disclaimer" aria-labelledby="h-disclaimer">
+        <h2 class="chart-h" id="h-disclaimer">Disclaimer</h2>
+        <p>
+          Data accurate as of <strong><time datetime={data.pulledAt}>{pulled}</time></strong>: {data.sample.warriors} warrior main tanks from the{" "}
+          {data.sample.kills} fastest Onyxia kills on Warcraft Logs (WoW Forever) at that date. Later patches, tuning and gear aren't reflected.
+        </p>
+        <p>
+          Estimates, not guarantees. Logged fights are replayed against your stats: armor rescales physical damage, fire is unchanged, defense sets
+          crits below 440 and avoidance above it. Healing isn't modeled; the bands come from what logged tanks took and survived.
+        </p>
+        <p>Not affiliated with Warcraft Logs or Blizzard Entertainment.</p>
+      </section>
+    </main>
+
+    <div class="tooltip" id="tooltip" role="status"></div>
+
+    <script>
+      import { mount } from "../scripts/app.ts";
+      mount();
+    </script>
+  </body>
+</html>
